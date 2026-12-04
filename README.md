@@ -24,7 +24,7 @@ node server.mjs
 ## Triển khai Render và Vercel
 
 - **Render:** Tạo Node Web Service từ repository, dùng Node 24, Build Command `npm install`, Start Command `npm start`, biến `HOST=0.0.0.0` và Health Check Path `/api/health`. Đặt `GROQ_API_KEY` trong phần biến môi trường của Render nếu dùng chatbot.
-- **Vercel:** Nhập cùng repository và đặt `RENDER_BACKEND_URL` bằng địa chỉ HTTPS của dịch vụ Render, ví dụ `https://ten-dich-vu.onrender.com`. Cấu hình `vercel.ts` phục vụ thư mục `public` và chuyển các đường dẫn `/api/` về Render.
+- **Vercel:** Nhập cùng repository. Cấu hình `vercel.json` phục vụ thư mục `public` và chuyển các đường dẫn `/api/` về dịch vụ Render. Nếu đổi địa chỉ Render, cập nhật đích chuyển tiếp trong tệp này.
 - **Lưu SQLite:** Render Free dùng ổ đĩa tạm. Để giữ thay đổi sau khi triển khai lại hoặc khởi động lại, gắn ổ đĩa bền vững trên gói hỗ trợ và đặt `HOSPITAL_DB_PATH` bên dưới điểm gắn, ví dụ `/var/data/hospital.sqlite`.
 
 ## Chức năng
