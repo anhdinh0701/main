@@ -21,6 +21,12 @@ node server.mjs
 
 Ứng dụng tự tạo `data/hospital.sqlite` khi chạy lần đầu và nạp 9 bản ghi mẫu theo thứ tự trong báo cáo. Dữ liệu được lưu trên máy đang chạy server, không mất khi đóng trình duyệt.
 
+## Triển khai Render và Vercel
+
+- **Render:** Tạo Node Web Service từ repository, dùng Node 24, Build Command `npm install`, Start Command `npm start`, biến `HOST=0.0.0.0` và Health Check Path `/api/health`. Đặt `GROQ_API_KEY` trong phần biến môi trường của Render nếu dùng chatbot.
+- **Vercel:** Nhập cùng repository và đặt `RENDER_BACKEND_URL` bằng địa chỉ HTTPS của dịch vụ Render, ví dụ `https://ten-dich-vu.onrender.com`. Cấu hình `vercel.ts` phục vụ thư mục `public` và chuyển các đường dẫn `/api/` về Render.
+- **Lưu SQLite:** Render Free dùng ổ đĩa tạm. Để giữ thay đổi sau khi triển khai lại hoặc khởi động lại, gắn ổ đĩa bền vững trên gói hỗ trợ và đặt `HOSPITAL_DB_PATH` bên dưới điểm gắn, ví dụ `/var/data/hospital.sqlite`.
+
 ## Chức năng
 
 - Chatbot An Tâm hướng dẫn cách sử dụng cổng. Máy chủ đọc `GROQ_API_KEY` từ biến môi trường hoặc tệp `.env` ở thư mục gốc. Khởi động lại máy chủ sau khi đổi cấu hình. Tin nhắn được gửi đến Groq.

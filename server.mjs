@@ -13,7 +13,9 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = path.join(ROOT, 'data');
 const DB_PATH = process.env.HOSPITAL_DB_PATH || path.join(DATA_DIR, 'hospital.sqlite');
 const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || (process.env.RENDER === 'true' ? '0.0.0.0' : '127.0.0.1');
 fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
 db.exec(`
   PRAGMA foreign_keys = ON;
@@ -244,5 +246,5 @@ const server=http.createServer(async(req,res)=>{
     if(!res.headersSent)send(res,500,{error:'Lỗi máy chủ. Xem nhật ký terminal để biết chi tiết.'});else res.end();
   }
 });
-server.listen(PORT,'127.0.0.1',()=>console.log(`Hospital portal running at http://127.0.0.1:${PORT}\nSQLite database: ${DB_PATH}`));
+server.listen(PORT,HOST,()=>console.log(`Hospital portal running at http://${HOST}:${PORT}\nSQLite database: ${DB_PATH}`));
 process.on('SIGINT',()=>{db.close();server.close(()=>process.exit(0));});
