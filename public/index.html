@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f9fa">
+  <title>An Tâm Medical · Cổng quản lý bệnh viện</title>
+  <script>
+    if (location.protocol === 'file:') document.documentElement.classList.add('opened-from-file');
+  </script>
+  <style>
+    .local-launch-help { display: none; }
+    .opened-from-file .app-shell,
+    .opened-from-file .modal-layer,
+    .opened-from-file .about-layer,
+    .opened-from-file #toastStack { display: none !important; }
+    .opened-from-file .local-launch-help {
+      display: block;
+      max-width: 36rem;
+      margin: clamp(24px, 10vh, 96px) auto;
+      padding: 24px;
+      font: 1rem/1.6 "Segoe UI", Arial, sans-serif;
+      color: #163d3b;
+    }
+    .local-launch-help a { color: #14615c; font-weight: 600; }
+  </style>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="local-launch-help">
+  <h1>Mở cổng An Tâm Medical</h1>
+  <p>Bạn đang mở tệp HTML trực tiếp. Hãy chạy <code>start.bat</code> trong thư mục dự án và giữ cửa sổ đó mở để giao diện kết nối với máy chủ.</p>
+  <p><a href="http://127.0.0.1:3000/">Mở cổng bệnh viện</a></p>
+</main>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#view-overview" data-view="overview" aria-label="An Tâm Medical - Trang tổng quan">
+      <span class="brand-logo"><img src="/assets/an-tam-logo.png" alt="" width="1269" height="1239"></span>
+    </a>
+    <nav class="side-nav" aria-label="Điều hướng chính">
+      <button class="nav-link active" data-view="overview"><span class="nav-icon">▦</span><span>Tổng quan</span></button>
+      <button class="nav-link" data-view="patients"><span class="nav-icon">♙</span><span>Hồ sơ bệnh nhân</span><span class="nav-count" id="navPatientCount">9</span></button>
+      <button class="nav-link" data-view="appointments"><span class="nav-icon">▣</span><span>Lịch hẹn khám</span><span class="nav-count" id="navAppointmentCount">0</span></button>
+      <button class="nav-link" data-view="visits"><span class="nav-icon">＋</span><span>Khám và thu phí</span></button>
+      <div class="side-caption side-caption-spaced">CÔNG CỤ HỌC THUẬT</div>
+      <button class="nav-link" data-view="bst"><span class="nav-icon">⌘</span><span>Cấu trúc cây BST</span></button>
+      <button class="nav-link" data-view="analytics"><span class="nav-icon">◫</span><span>Phân tích hiệu năng</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button type="button" class="help-card chat-launch" id="chatButton" aria-haspopup="dialog"><span class="help-icon" aria-hidden="true">✦</span><b>Chatbot An Tâm</b><span aria-hidden="true">↗</span></button>
+      <div class="user-profile"><div class="avatar">AD</div><div><b>Quản trị viên</b><small>Điều hành hệ thống</small></div><span class="profile-dot"></span></div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <button class="icon-button mobile-menu" id="menuButton" aria-label="Mở menu">☰</button>
+      <div class="breadcrumb"><span>Không gian làm việc</span><i>/</i><b id="pageTitle">Tổng quan</b></div>
+      <div class="topbar-actions">
+        <label class="appearance-select"><span>Ngôn ngữ</span><select id="languageSelect"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label>
+        <label class="appearance-select"><span>Nền</span><select id="themeSelect"><option value="light">Sáng</option><option value="dark">Tối</option></select></label>
+        <div class="date-chip"><span>◷</span><span id="todayLabel">Hôm nay</span></div><div class="top-avatar">AD</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <section class="view active" id="view-overview">
+        <div class="hero-banner">
+          <div class="hero-content"><span class="eyebrow"><i></i> TRUNG TÂM ĐIỀU HÀNH Y TẾ</span><h1>Chăm sóc tận tâm,<br><em>vận hành thông minh.</em></h1><p>Quản lý hồ sơ, lịch hẹn và quy trình thăm khám trên một không gian thống nhất.</p><div class="hero-actions"><button class="button button-white" data-action="book">＋ Đặt lịch khám</button><button class="button button-ghost" data-view="patients">Quản lý hồ sơ <span>→</span></button></div><div class="hero-note"><span class="hero-check">✓</span> Mô phỏng học thuật INS3050 · dữ liệu giả</div></div>
+
+
+        </div>
+        <div class="section-heading"><div><div class="section-kicker">BÁO CÁO HÔM NAY</div><h2>Hoạt động bệnh viện</h2></div><button class="text-button" id="overviewRefresh">Cập nhật dữ liệu <span>↻</span></button></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Tổng hồ sơ bệnh nhân</span><span class="stat-icon teal">♙</span></div><strong id="statPatients">—</strong><div class="stat-foot"><span class="status-dot green"></span> Được lưu trong kho dữ liệu</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Lịch hẹn hôm nay</span><span class="stat-icon blue">▣</span></div><strong id="statToday">—</strong><div class="stat-foot">Lịch khám không bị hủy</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Chờ xác nhận</span><span class="stat-icon amber">◷</span></div><strong id="statPending">—</strong><div class="stat-foot"><span class="status-dot amber-dot"></span> Cần được tiếp nhận</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Đã khám hôm nay</span><span class="stat-icon purple">✓</span></div><strong id="statCompleted">—</strong><div class="stat-foot">Hoàn tất trong ngày</div></article>
+        </div>
+        <div class="overview-grid">
+          <section class="panel appointments-panel"><div class="panel-heading"><div><div class="section-kicker">LỊCH TRÌNH</div><h3>Lịch hẹn sắp tới</h3></div><button class="text-button" data-view="appointments">Xem tất cả <span>→</span></button></div><div id="upcomingList" class="upcoming-list"></div></section>
+          <section class="panel departments-panel"><div class="panel-heading"><div><div class="section-kicker">CHĂM SÓC CHUYÊN SÂU</div><h3>Chuyên khoa</h3></div><span class="soft-count" id="departmentCount">— khoa</span></div><div class="department-grid" id="departmentGrid"></div></section>
+        </div>
+        <div class="dashboard-footer-note"><span class="shield">✓</span><div><b>Kho dữ liệu đang hoạt động</b><small>Dữ liệu được lưu cục bộ trong SQLite trên máy chủ demo này.</small></div><span class="storage-indicator"><i></i> Đã kết nối</span></div>
+      </section>
+
+      <section class="view" id="view-patients">
+        <div class="page-heading"><div><div class="section-kicker">QUẢN LÝ HỒ SƠ</div><h1>Hồ sơ bệnh nhân</h1><p>Tìm kiếm, cập nhật và lưu hồ sơ vào kho dữ liệu SQLite.</p></div><button class="button button-primary" id="addPatientButton">＋ Thêm bệnh nhân</button></div>
+        <section class="panel data-panel"><div class="data-toolbar"><div><h3>Danh sách hồ sơ</h3><span class="subtle" id="patientResultCount">Đang tải…</span></div><div class="toolbar-actions"><label class="search-field"><span>⌕</span><input id="patientSearch" type="search" placeholder="Tìm mã, tên hoặc chẩn đoán"></label><button class="button button-light" id="exportPatients">↓ Xuất patients.txt</button><label class="button button-light file-button" for="importPatients">↑ Nạp tệp</label><input id="importPatients" type="file" accept=".txt,text/plain" hidden></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>MÃ BỆNH NHÂN</th><th>HỌ VÀ TÊN</th><th>TUỔI</th><th>GIỚI TÍNH</th><th>CHẨN ĐOÁN</th><th>THAO TÁC</th></tr></thead><tbody id="patientTable"></tbody></table></div><div class="table-foot"><span id="patientTableFoot">—</span><span>Danh sách dùng thứ tự chèn ban đầu để tái tạo BST</span></div></section>
+      </section>
+
+      <section class="view" id="view-appointments">
+        <div class="page-heading"><div><div class="section-kicker">TIẾP NHẬN & ĐIỀU PHỐI</div><h1>Lịch hẹn khám</h1><p>Tiếp nhận đăng ký khám trực tuyến và cập nhật trạng thái lịch hẹn.</p></div><button class="button button-primary" data-action="book">＋ Đặt lịch khám</button></div>
+        <section class="panel data-panel"><div class="data-toolbar"><div><h3>Danh sách lịch hẹn</h3><span class="subtle" id="appointmentResultCount">Đang tải…</span></div><div class="toolbar-actions"><label class="search-field"><span>⌕</span><input id="appointmentSearch" type="search" placeholder="Tìm tên, số điện thoại, chuyên khoa"></label><select class="select-control" id="appointmentStatusFilter"><option value="">Tất cả trạng thái</option><option>Chờ xác nhận</option><option>Đã xác nhận</option><option>Đã khám</option><option>Đã hủy</option></select></div></div><div class="table-scroll"><table class="data-table appointment-table"><thead><tr><th>NGÀY / GIỜ</th><th>BỆNH NHÂN</th><th>CHUYÊN KHOA</th><th>BÁC SĨ</th><th>CƠ SỞ</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="appointmentTable"></tbody></table></div></section>
+      </section>
+
+      <section class="view" id="view-visits">
+        <div class="page-heading"><div><h1>Khám và thu phí</h1><p>Tiếp nhận lịch đã xác nhận, lưu kết quả khám và ghi nhận thu phí.</p></div></div>
+        <section class="panel">
+          <div class="panel-heading"><h3>Chờ tiếp nhận</h3></div>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>Lịch khám</th><th>Bệnh nhân</th><th>Bác sĩ / Cơ sở</th><th>Thao tác</th></tr></thead><tbody id="visitReception"></tbody></table></div>
+        </section>
+        <section class="panel visit-history">
+          <div class="panel-heading"><h3>Lượt khám và lịch sử</h3><input id="visitSearch" aria-label="Tìm theo tên, mã bệnh nhân hoặc mã khám" placeholder="Tên, mã bệnh nhân hoặc mã khám"></div>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>Mã khám</th><th>Bệnh nhân</th><th>Lịch khám</th><th>Kết quả</th><th>Phí khám</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="visitHistory"></tbody></table></div>
+        </section>
+      </section>
+      <section class="view" id="view-bst">
+        <div class="page-heading"><div><div class="section-kicker">INS3050 · TOPIC 12</div><h1>Cấu trúc cây BST</h1><p>Cây được cân bằng tự động theo mã bệnh nhân.</p></div><div class="heading-actions"><button class="button button-light" id="resetSamples">↺ Khôi phục 9 hồ sơ mẫu</button><button class="button button-primary" id="simulateReload">Mô phỏng cây lệch</button></div></div>
+        <div class="bst-grid">
+          <section class="panel tree-panel"><div class="panel-heading"><div><h3>Cây bệnh nhân</h3><span class="subtle" id="treeSummary">—</span></div><div class="seg-control"><button class="active" data-tree-view="graph">Sơ đồ cây</button><button data-tree-view="rotated">Xoay 90°</button></div></div><div class="tree-legend"><span><i class="legend root-legend"></i>Nút gốc</span><span><i class="legend path-legend"></i>Đường tìm kiếm</span><span><i class="legend pred-legend"></i>Nút tiền nhiệm</span></div><div id="bstCanvas" class="bst-canvas"></div><pre class="rotated-view hidden" id="rotatedView"></pre><div class="trace-footer"><span id="bstInvariant">Tính chất: cây trái &lt; nút &lt; cây phải</span><span id="bstHeight">Chiều cao —</span></div></section>
+          <aside class="bst-side"><section class="panel bst-control"><div class="panel-heading"><div><h3>Thao tác BST</h3><span class="subtle">Tìm kiếm theo mã bệnh nhân</span></div></div><form id="bstSearchForm" class="bst-search"><input id="bstSearchId" type="number" min="1" step="1" placeholder="Nhập mã bệnh nhân"><button class="button button-primary">Tìm</button></form><div class="quick-row"><button class="button button-light" id="testSearch130">Thử tìm ID 130</button><button class="button button-light" id="testDelete205">Thử xóa nút 205</button></div><div class="divider"></div><div class="traversal-label">Mô phỏng thứ tự duyệt</div><div class="traversal-row"><select id="traversalSelect" class="select-control"><option value="in">In-order · LNR</option><option value="pre">Pre-order · NLR</option><option value="post">Post-order · LRN</option></select><button class="button button-light" id="runTraversal">▶ Chạy</button></div><div class="trace-box" id="traceBox"><div class="trace-empty">Chạy tìm kiếm hoặc duyệt cây để xem dấu vết.</div></div></section><section class="panel bst-stats"><div class="panel-heading"><div><h3>Thống kê cây</h3></div><span class="mini-badge">THỜI GIAN THỰC</span></div><div class="bst-stat-row"><span>Số nút</span><b id="bstCount">—</b></div><div class="bst-stat-row"><span>Tuổi trung bình</span><b id="bstAverage">—</b></div><div class="bst-stat-row"><span>Trẻ tuổi nhất</span><b id="bstYoungest">—</b></div><div class="bst-stat-row"><span>Lớn tuổi nhất</span><b id="bstOldest">—</b></div><p class="tie-note">Nếu trùng tuổi, In-order ưu tiên bệnh nhân có ID nhỏ hơn.</p></section></aside>
+        </div>
+        <section class="panel traversal-output"><div class="panel-heading"><div><h3>Kết quả duyệt cây</h3><span class="subtle" id="traversalTitle">In-order · ID tăng dần</span></div><span class="code-chip" id="traversalIds">IDs: —</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>THỨ TỰ</th><th>MÃ</th><th>HỌ VÀ TÊN</th><th>TUỔI</th><th>CHẨN ĐOÁN</th></tr></thead><tbody id="traversalTable"></tbody></table></div></section>
+      </section>
+
+      <section class="view" id="view-analytics">
+        <div class="page-heading"><div><div class="section-kicker">CHƯƠNG 3 & 6 · BÁO CÁO INS3050</div><h1>Phân tích hiệu năng</h1><p>Số liệu benchmark được chép theo kết quả thực nghiệm trong báo cáo.</p></div></div>
+        <div class="analytics-kpis"><article class="stat-card"><div class="stat-top"><span>Cây cân bằng · n=511</span><span class="stat-icon blue">⌕</span></div><strong>8,02</strong><div class="stat-foot">Nút trung bình mỗi lần tìm</div></article><article class="stat-card"><div class="stat-top"><span>Thứ tự ngẫu nhiên · n=511</span><span class="stat-icon teal">⌁</span></div><strong>10,60</strong><div class="stat-foot">Nút trung bình mỗi lần tìm</div></article><article class="stat-card"><div class="stat-top"><span>Nạp In-order · n=511</span><span class="stat-icon amber">↘</span></div><strong>256,00</strong><div class="stat-foot">Nút trung bình mỗi lần tìm</div></article></div>
+        <div class="analytics-grid"><section class="panel"><div class="panel-heading"><div><h3>Số nút trung bình đã thăm</h3><span class="subtle">Theo kích thước bộ dữ liệu và thứ tự chèn</span></div></div><div id="benchmarkChart" class="benchmark-chart"></div><div class="chart-note">Thí nghiệm đếm số nút đã thăm, không đo thời gian chạy thực tế.</div></section><section class="panel"><div class="panel-heading"><div><h3>Độ phức tạp thuật toán</h3><span class="subtle">Trường hợp cân bằng so với cây lệch</span></div></div><div class="complexity-table"><div class="complexity-head"><span>Thao tác</span><b>Cân bằng</b><b>Cây lệch</b></div><div><span>Tìm kiếm / Thêm / Xóa</span><b>O(log n)</b><b>O(n)</b></div><div><span>Duyệt In/Pre/Post-order</span><b>Θ(n)</b><b>Θ(n)</b></div><div><span>Thống kê tuổi</span><b>Θ(n)</b><b>Θ(n)</b></div><div><span>Nạp tệp đã sắp xếp</span><b>Θ(n²)</b><b>h = n</b></div></div><div class="complexity-callout"><span>ⓘ</span><p>Nạp lại danh sách ID tăng dần vào BST thường sẽ tạo cây lệch phải. Nút “Mô phỏng lưu & nạp lại” giúp quan sát trực tiếp sự suy giảm này.</p></div></section></div>
+      </section>
+
+      <footer class="app-footer"><span>AN TÂM MEDICAL · MÔ PHỎNG HỌC THUẬT</span><span>Dữ liệu được lưu cục bộ trên máy chạy ứng dụng · Không nhập dữ liệu bệnh nhân thật</span><span>INS3050 · Cấu trúc dữ liệu & Giải thuật</span></footer>
+    </div>
+  </main>
+</div>
+
+<div class="modal-layer" id="patientModal" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="patientModalTitle"><div class="modal-header"><div><div class="section-kicker">HỒ SƠ BỆNH NHÂN</div><h2 id="patientModalTitle">Thêm hồ sơ</h2></div><button class="icon-button" data-close="patientModal" aria-label="Đóng">×</button></div><form id="patientForm"><div class="modal-fields"><label>Mã bệnh nhân<input type="number" id="patientId" min="1" step="1" required></label><label>Tuổi<input type="number" id="patientAge" min="0" max="130" required></label><label class="wide">Họ và tên<input id="patientName" maxlength="100" required></label><label>Giới tính<select id="patientGender"><option value="Male">Nam</option><option value="Female">Nữ</option><option value="Other">Khác</option></select></label><label>Chẩn đoán<input id="patientDiagnosis" maxlength="160" required></label></div><p class="modal-help">ID là khóa BST và không thể thay đổi khi cập nhật. Ký tự “|” được dành riêng cho tệp xuất.</p><div class="modal-actions"><button type="button" class="button button-light" data-close="patientModal">Hủy</button><button class="button button-primary" id="patientSubmit">Lưu hồ sơ</button></div></form></section></div>
+
+<div class="modal-layer" id="appointmentModal" aria-hidden="true"><section class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="appointmentModalTitle"><div class="modal-header"><div><div class="section-kicker">ĐĂNG KÝ KHÁM TRỰC TUYẾN</div><h2 id="appointmentModalTitle">Đặt lịch khám</h2></div><button class="icon-button" data-close="appointmentModal" aria-label="Đóng">×</button></div><form id="appointmentForm"><div class="modal-fields"><label class="wide">Họ và tên bệnh nhân<input id="bookingName" maxlength="100" required placeholder="Nhập họ tên"></label><label>Số điện thoại<input id="bookingPhone" type="tel" required minlength="8" maxlength="15" placeholder="09xx xxx xxx"></label><label>Email (không bắt buộc)<input id="bookingEmail" type="email" placeholder="email@example.com"></label><label>Mã bệnh nhân (nếu đã có)<select id="bookingPatient"><option value="">Bệnh nhân mới / chưa có mã</option></select></label><label>Cơ sở<select id="bookingBranch"><option>Cơ sở Hà Nội</option><option>Cơ sở TP. Hồ Chí Minh</option></select></label><label>Chuyên khoa<select id="bookingDepartment" required></select></label><label>Bác sĩ<select id="bookingDoctor" required></select></label><label>Ngày khám<input id="bookingDate" type="date" required></label><label>Khung giờ<select id="bookingTime"><option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option></select></label><label class="wide">Nội dung cần tư vấn<textarea id="bookingReason" rows="3" maxlength="500" placeholder="Mô tả ngắn lý do đặt lịch"></textarea></label></div><p class="modal-help">Đăng ký sẽ được lưu ở trạng thái “Chờ xác nhận”. Đây là cổng mô phỏng, không gửi thông tin đến bệnh viện thật.</p><div class="modal-actions"><button type="button" class="button button-light" data-close="appointmentModal">Hủy</button><button class="button button-primary">Gửi yêu cầu đặt lịch</button></div></form></section></div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<dialog id="chatDialog" class="modal-card chat-dialog" aria-labelledby="chatTitle">
+  <div class="modal-header"><h2 id="chatTitle">Chatbot An Tâm</h2><button type="button" class="icon-button" id="chatClose" aria-label="Đóng chatbot">×</button></div>
+  <div id="chatLog" class="chat-log" role="log" aria-live="polite"><p>Chào bạn! Bạn muốn hỏi về đặt lịch, mã khám hay cách sử dụng cổng bệnh viện?</p></div>
+  <form id="chatForm">
+    <p class="modal-help">Tin nhắn được gửi tới Groq. Chỉ nhập câu hỏi về cách dùng cổng và tránh thông tin bệnh nhân.</p>
+    <div class="modal-fields"><label class="wide">Tin nhắn<textarea id="chatInput" rows="2" maxlength="1200" required></textarea></label></div>
+    <div class="modal-actions"><span id="chatStatus" role="status"></span><button class="button button-primary" id="chatSubmit">Gửi</button></div>
+  </form>
+</dialog>
+<div class="modal-layer" id="visitModal" aria-hidden="true">
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="visitModalTitle">
+    <div class="modal-header"><h2 id="visitModalTitle"></h2><button class="icon-button" data-close="visitModal" aria-label="Đóng">×</button></div>
+    <form id="visitForm">
+      <div class="modal-fields" id="visitFields"></div>
+      <div class="modal-actions"><button type="button" class="button button-light" data-close="visitModal">Đóng</button><button class="button button-primary">Lưu</button></div>
+    </form>
+  </section>
+</div>
+<script src="/appearance.js" defer></script>
+<script src="/app.js" defer></script>
+<script src="/visits.js" defer></script>
+<script src="/chat.js" defer></script>
+</body>
+</html>

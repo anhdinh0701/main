@@ -1,0 +1,9 @@
+{
+  "name": "ins3050-hospital-bstree-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Academic hospital portal with SQLite backend and BST demonstrator",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=22.5.0" }
+}
